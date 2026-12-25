@@ -1,0 +1,2 @@
+import { Activity } from 'lucide-react';
+export function Brand({small=false}:{small?:boolean}){return <span style={{display:'inline-flex',alignItems:'center',gap:10,fontWeight:800,letterSpacing:'-.045em',fontSize:small?16:18}}><span style={{width:30,height:30,borderRadius:9,display:'grid',placeItems:'center',color:'#b6adff',background:'linear-gradient(145deg,#272147,#151a29)',border:'1px solid #494177'}}><Activity size={17}/></span>meterline<span style={{color:'#8e82ff'}}>.</span></span>}
