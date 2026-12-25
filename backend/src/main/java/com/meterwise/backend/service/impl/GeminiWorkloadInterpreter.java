@@ -1,5 +1,5 @@
 package com.meterwise.backend.service.impl;
-
+import com.meterwise.backend.service.WorkloadIntakeValidationException;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.meterwise.backend.config.GeminiProperties;
@@ -60,9 +60,18 @@ public class GeminiWorkloadInterpreter implements WorkloadInterpreter {
         if (!properties.isConfigured()) {
             throw new WorkloadIntakeException("Gemini workload intake is currently disabled.");
         }
-        if (description == null || description.isBlank()
-                || description.length() > properties.getMaxInputCharacters()) {
-            throw new IllegalArgumentException("Description is blank or exceeds the configured limit.");
+        if (description == null || description.isBlank()) {
+            throw new WorkloadIntakeValidationException(
+                "Describe at least one LLM workload."
+            );
+        }
+
+        if (description.length() > properties.getMaxInputCharacters()) {
+            throw new WorkloadIntakeValidationException(
+                "Description must be "
+                    + properties.getMaxInputCharacters()
+                    + " characters or fewer."
+            );
         }
 
         try {
