@@ -1,0 +1,16 @@
+export type Provider = 'OPENAI' | 'ANTHROPIC' | 'GOOGLE' | 'MISTRAL' | 'DEEPSEEK' | 'GROQ' | 'TOGETHER';
+export type QualityTier = 'FRONTIER' | 'BALANCED' | 'ECONOMY';
+export type TaskType = 'CHAT' | 'CLASSIFICATION_EXTRACTION' | 'SUMMARISATION' | 'CODE_GENERATION' | 'RAG_QA' | 'AGENTIC_MULTI_STEP';
+export type QualityRequirement = 'MUST_STAY_FRONTIER' | 'GOOD_ENOUGH' | 'CHEAPEST_THAT_WORKS';
+export type FieldSource = 'EXPLICIT' | 'INFERRED' | 'MISSING';
+export interface Model { id: number; provider: Provider; providerModelId: string; displayName: string; inputPricePerMillion: number; outputPricePerMillion: number; qualityTier: QualityTier; supportsPromptCaching: boolean; supportsBatch: boolean }
+export interface WorkloadDraft { provider: Provider | null; modelName: string | null; requestsPerMonth: number | null; averageInputTokens: number | null; averageOutputTokens: number | null; taskType: TaskType | null; qualityRequirement: QualityRequirement | null; repeatedPrefixSharePercent: number | null; batchEligibleSharePercent: number | null; providerSource: FieldSource; modelNameSource: FieldSource; requestsPerMonthSource: FieldSource; averageInputTokensSource: FieldSource; averageOutputTokensSource: FieldSource; taskTypeSource: FieldSource; qualityRequirementSource: FieldSource; repeatedPrefixSharePercentSource: FieldSource; batchEligibleSharePercentSource: FieldSource }
+export interface IntakeResponse { summary: string; workloads: WorkloadDraft[]; reviewRequired: boolean }
+export interface RoutingRequest { modelId: number; trafficSharePercent: number }
+export interface WorkloadRequest { modelId: number; requestsPerMonth: number; averageInputTokens: number; averageOutputTokens: number; taskType: TaskType; qualityRequirement: QualityRequirement; repeatedPrefixSharePercent: number; batchEligibleSharePercent: number; routing: RoutingRequest[] | null; committedCapacitySharePercent: number }
+export interface EstimateRequest { workloads: WorkloadRequest[] }
+export interface RoutingCost { modelId: number; modelName: string; trafficSharePercent: number; monthlyCost: number }
+export interface Optimization { baselineMonthlyCost: number; routedMonthlyCost: number; routingSavings: number; cachingSavings: number; batchSavings: number; committedCapacitySavings: number; optimizedMonthlyCost: number; totalSavings: number; savingsPercentage: number; routingApplied: boolean; cachingApplied: boolean; batchApplied: boolean; committedCapacityApplied: boolean; routingBreakdown: RoutingCost[] }
+export interface Alternative { modelId: number; provider: Provider; providerModelId: string; displayName: string; qualityTier: QualityTier; monthlyCost: number; monthlySavings: number; savingsPercentage: number }
+export interface WorkloadCost { currentModelId: number; currentModelName: string; taskType: TaskType; qualityRequirement: QualityRequirement; requestsPerMonth: number; averageInputTokens: number; averageOutputTokens: number; monthlyInputCost: number; monthlyOutputCost: number; currentMonthlyCost: number; optimization: Optimization; alternatives: Alternative[] }
+export interface EstimateResponse { workloadCount: number; totalCurrentMonthlyCost: number; totalOptimizedMonthlyCost: number; totalMonthlySavings: number; totalSavingsPercentage: number; totalAnnualCost: number; totalAnnualSavings: number; workloads: WorkloadCost[] }
