@@ -86,10 +86,9 @@ public class GeminiApiClient implements GeminiClient {
 
                     if (!isRetryableStatus(status)) {
                         log.error(
-                            "Gemini model {} rejected the request with HTTP {}: {}",
+                            "Gemini model {} rejected the request with HTTP {}",
                             model,
-                            status,
-                            truncate(exception.getResponseBodyAsString(), 1000)
+                            status
                         );
 
                         throw new WorkloadIntakeException(

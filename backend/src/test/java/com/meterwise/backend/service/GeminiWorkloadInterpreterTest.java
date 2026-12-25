@@ -1,5 +1,5 @@
 package com.meterwise.backend.service;
-
+import com.meterwise.backend.service.WorkloadIntakeValidationException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -37,7 +37,97 @@ class GeminiWorkloadInterpreterTest {
             geminiClient, objectMapper, properties, new WorkloadDraftValidator()
         );
     }
+    @Test
+    void rejectsDescriptionAboveConfiguredLimitBeforeCallingGemini() {
+        properties.setMaxInputCharacters(20);
 
+        WorkloadIntakeValidationException exception = assertThrows(
+            WorkloadIntakeValidationException.class,
+            () -> interpreter.interpret(
+                "This description is longer than twenty characters."
+            )
+        );
+
+        assertTrue(exception.getMessage().contains("20 characters"));
+        verifyNoInteractions(geminiClient);
+    }
+
+    @Test
+    void rejectsBlankDescriptionBeforeCallingGemini() {
+        assertThrows(
+            WorkloadIntakeValidationException.class,
+            () -> interpreter.interpret("   ")
+        );
+
+        verifyNoInteractions(geminiClient);
+    }
+
+    @Test
+    void refusesToCallGeminiWhenApiKeyIsMissing() {
+        properties.setApiKey(" ");
+
+        assertThrows(
+            WorkloadIntakeException.class,
+            () -> interpreter.interpret("A support assistant workload")
+        );
+
+        verifyNoInteractions(geminiClient);
+    }
+    @Test
+    void rejectsMalformedGeminiJson() {
+        when(geminiClient.generateStructuredOutput(anyString()))
+            .thenReturn("{ this is not valid JSON");
+
+        assertThrows(
+            WorkloadIntakeException.class,
+            () -> interpreter.interpret("A support assistant workload")
+        );
+    }
+
+    @Test
+    void rejectsMoreWorkloadsThanConfiguredLimit() throws Exception {
+        properties.setMaxWorkloads(1);
+
+        when(geminiClient.generateStructuredOutput(anyString()))
+            .thenReturn(json(2, false));
+
+        assertThrows(
+            WorkloadIntakeException.class,
+            () -> interpreter.interpret("Two separate workloads")
+        );
+    }
+
+    @Test
+    void rejectsNumericValuesOutsideSupportedRange() throws Exception {
+        String invalidJson = json(1, false).replace(
+            "\"requestsPerMonth\":40000",
+            "\"requestsPerMonth\":100000001"
+        );
+
+        when(geminiClient.generateStructuredOutput(anyString()))
+            .thenReturn(invalidJson);
+
+        assertThrows(
+            WorkloadIntakeException.class,
+            () -> interpreter.interpret("A support assistant workload")
+        );
+    }
+
+    @Test
+    void rejectsMissingFieldProvenance() throws Exception {
+        String invalidJson = json(1, false).replace(
+            "\"providerSource\":\"INFERRED\"",
+            "\"providerSource\":null"
+        );
+
+        when(geminiClient.generateStructuredOutput(anyString()))
+            .thenReturn(invalidJson);
+
+        assertThrows(
+            WorkloadIntakeException.class,
+            () -> interpreter.interpret("A support assistant workload")
+        );
+    }
     @Test
     void extractsOneWorkloadAndPreservesFieldProvenance() throws Exception {
         when(geminiClient.generateStructuredOutput(anyString())).thenReturn(json(1, false));

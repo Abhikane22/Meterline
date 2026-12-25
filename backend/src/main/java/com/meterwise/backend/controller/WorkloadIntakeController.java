@@ -1,5 +1,5 @@
 package com.meterwise.backend.controller;
-
+import com.meterwise.backend.service.WorkloadIntakeValidationException;
 import com.meterwise.backend.dto.intake.WorkloadIntakeErrorResponse;
 import com.meterwise.backend.dto.intake.WorkloadIntakeRequest;
 import com.meterwise.backend.dto.intake.WorkloadIntakeResponse;
@@ -39,6 +39,17 @@ public class WorkloadIntakeController {
             new WorkloadIntakeErrorResponse(
                 "AI_INTAKE_UNAVAILABLE",
                 "AI interpretation is temporarily unavailable. Continue with manual entry."
+            )
+        );
+    }
+    @ExceptionHandler(WorkloadIntakeValidationException.class)
+    public ResponseEntity<WorkloadIntakeErrorResponse> handleInvalidIntake(
+        WorkloadIntakeValidationException exception
+    ) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(
+            new WorkloadIntakeErrorResponse(
+                "INVALID_WORKLOAD_DESCRIPTION",
+                exception.getMessage()
             )
         );
     }
