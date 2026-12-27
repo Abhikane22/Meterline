@@ -61,10 +61,27 @@ The frontend build runs TypeScript project checks before Vite. Backend tests use
 
 The frontend has no required secret environment variables and uses relative `/api` paths. For local backend configuration, see the placeholder-only [`backend/.env.example`](backend/.env.example); Spring Boot reads process environment variables and does not auto-load `.env`. Production uses Railway MySQL variables `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD`, with `SPRING_PROFILES_ACTIVE=prod` and `GEMINI_ENABLED=false`. Vercel handles the frontend and `/api` rewrite; Railway runs the backend Dockerfile. See [RAILWAY_DEPLOYMENT.md](RAILWAY_DEPLOYMENT.md) for the production setup and smoke checks. Never put credentials in Vite variables or commit local environment files.
 
-## Submission media — [NEEDS HUMAN INPUT]
+## Screenshots
 
-- Add at least three genuine application screenshots under `docs/screenshots/` and link them here. No screenshot files were found in the repository.
-- Add a recorded demo video URL here. No video URL was found in the repository.
+### Landing page
+
+<img src="docs/screenshots/Screenshot%202026-12-27%20at%209.23.14%E2%80%AFPM.png" alt="Meterline landing page with the cost-estimate call to action and illustrative monthly estimate preview" width="960">
+
+*The landing page introduces workload cost planning and shows an illustrative estimate preview.*
+
+### Model catalogue
+
+<img src="docs/screenshots/Screenshot%202026-12-27%20at%209.23.34%E2%80%AFPM.png" alt="Meterline model catalogue showing provider models, quality tiers, prices, and cache and batch indicators" width="960">
+
+*The catalogue view lists models with their displayed standard prices, quality tiers, and capability indicators.*
+
+### Cost optimizer intake
+
+<img src="docs/screenshots/Screenshot%202026-12-27%20at%209.23.24%E2%80%AFPM.png" alt="Meterline cost optimizer with the optional intake description area and empty manual workload list" width="960">
+
+*The optimizer offers an optional description intake area and a manual workload-entry path; this captured state has no workload lines yet.*
+
+**Demo video:** [NEEDS HUMAN INPUT] No genuine demo recording is available in the repository.
 
 ## Project documents
 

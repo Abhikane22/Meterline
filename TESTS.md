@@ -1,6 +1,6 @@
 # Tests and verification
 
-## Latest local run — 2026-12-27
+## Latest local run — 2026-12-27 (rerun with the screenshot update)
 
 - Frontend `npm run lint`: **passed**.
 - Frontend `npm test`: **passed**, 4 tests in 1 file.
@@ -77,10 +77,10 @@ The backend suite has 45 test methods across nine test classes. Examples meeting
 
 `.github/workflows/ci.yml` runs on pushes and pull requests. The frontend job runs `npm ci`, lint, tests, then `npm run build` (which runs TypeScript `tsc -b` and Vite). The backend job runs Maven tests with Java 25. CI does not run MySQL migration integration, production HTTP smoke checks, Lighthouse, email delivery, or lead persistence tests.
 
-The latest public `main` commit inspected before publication was `49f1300280f5697bc7efae5066ab25d7fe866364`; no GitHub Actions run existed for that main commit. After pushing the assignment branch, GitHub Actions run [#1](https://github.com/Abhikane22/Meterline/actions/runs/52131714244) completed successfully for `e67f95eab11cc93b421334aa1ddd7a07c53f1871` on `feat/plain-english-workload-intake`. This verifies the workflow on the pushed feature branch; it does not mean the commit has been merged to `main`.
+The latest GitHub Actions run checked before this screenshot update was [run #3](https://github.com/Abhikane22/Meterline/actions/runs/52132118891), successful for commit `417b28c6be151e9af5a9c8299a0cc391d99b802f` on `feat/plain-english-workload-intake`. A successful run on the feature branch does not mean the commit is merged to `main`.
 
 ## Production checks
 
 Checkpoint 6F.2 verified on 2026-12-27: Vercel catalogue proxy returned HTTP 200 with 16 models; an unknown API path returned a backend JSON 404; and a report sentinel URL returned the React/Vite SPA HTML with HTTP 200. Railway health and direct catalogue checks also returned HTTP 200 in the production audit.
 
-No Lighthouse report, screenshot set, demo recording, live Resend delivery, or live report/lead write test is present. Do not claim those checks passed.
+Three genuine frontend screenshots are present under `docs/screenshots/` and linked from `README.md`; these UI captures are not browser end-to-end tests or proof of current production connectivity. No Lighthouse report, demo recording, live Resend delivery, or live report/lead write test is present. Do not claim those checks passed.
