@@ -22,6 +22,7 @@ flowchart LR
 - Production uses the `prod` Spring profile, Flyway migrations, then Hibernate schema validation. `V1__initial_schema.sql` creates `models`, `saved_reports`, and `leads`; production uses `ddl-auto=validate`. Local default configuration differs and uses Hibernate `update` with Flyway disabled.
 - Saving a report stores the typed estimate JSON and a 192-bit random URL-safe public ID. A public lookup returns the report ID, timestamp, and estimate. It does not query or return lead fields. Anyone holding the URL can view the estimate and workload assumptions.
 - Unsaved estimator draft state is held in React component/form state; there is no browser storage persistence across reloads. Only the explicit report-save endpoint persists a completed estimate.
+- `docs/screenshots/` contains captured views of the landing page, catalogue, and optimizer intake state. They document those UI states; they do not serve as end-to-end test evidence or establish that a particular production request succeeded.
 - If an email is submitted with a report, a separate lead row is written and the optional Resend service is called. Provider delivery has not been verified in production. Report and lead writes are not wrapped in one controller-level transaction, and the lead's report ID is not a database foreign key.
 
 ## Technology choices in the implemented system
