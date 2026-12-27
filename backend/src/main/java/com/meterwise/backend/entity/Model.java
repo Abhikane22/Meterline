@@ -255,7 +255,10 @@ public class Model {
         this.cachedInputPricePerMillion = price3;
         this.batchInputPricePerMillion = price4;
         this.batchOutputPricePerMillion = price5;
+        this.cacheWritePricePerMillion = price6;
 
+        this.pricingEffectiveFrom = effectiveFrom;
+        this.pricingEffectiveTo = effectiveTo;
         this.pricingSourceUrl = sourceUrl;
         this.pricingCheckedAt = checkedAt;
     }

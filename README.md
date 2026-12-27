@@ -1,141 +1,71 @@
 # Meterline
 
-### LLM Cost Intelligence & Optimization Platform
+Meterline is a public planning calculator for estimating LLM API spend from workload assumptions and comparing modeled cost scenarios. It does not route live traffic and does not produce provider invoices. No login is required.
 
-Meterline helps engineering teams understand, estimate, and optimize their
-Large Language Model (LLM) spending.
+## Live application
 
-As applications increasingly rely on multiple LLM providers and models,
-choosing the right model for each workload becomes an important engineering
-and cost decision.
+- Frontend: <https://meterline-drab.vercel.app/>
+- Backend health: <https://meterline-backend-production.up.railway.app/actuator/health>
+- Model catalogue API: <https://meterline-backend-production.up.railway.app/api/v1/models>
 
-Meterline provides a workload-based cost estimation engine that calculates
-monthly LLM spend and identifies potential savings through model routing,
-prompt caching, batch processing, and committed-capacity discounts.
+The Vercel frontend proxies relative `/api/*` requests to the Railway backend. Direct navigation to client-side routes such as `/report/:id` is served by the React SPA. These production routes passed HTTP smoke checks on 2026-12-27.
 
----
+## Current functionality and limits
 
-## Problem
+- Browse a catalogue of 16 models with pricing provenance fields.
+- Enter workloads manually and receive deterministic cost comparisons, alternatives, and modeled routing, cache, batch, and committed-capacity scenarios.
+- Optional plain-English intake is implemented, but Gemini is disabled in production. Manual entry works without it. No persistent $5/day Gemini spend cap exists; do not enable AI intake until one is implemented and verified.
+- Estimates are not saved automatically. Draft workload form state lives in browser memory and is lost on reload; a visitor can explicitly save a completed report and receive a public link. Anyone with the link can view the report assumptions and estimate.
+- Lead capture and a Resend delivery integration are implemented. Production email delivery has not been verified; do not claim an email was delivered.
+- Public reports render in the client. Report-specific crawler metadata and dynamic Open Graph images are not implemented.
+- Pricing is a dated snapshot. Context thresholds, negotiated rates, taxes, retries, failed requests, and provider-specific behavior can make actual invoices differ. See [PRICING_SOURCES.md](PRICING_SOURCES.md).
 
-LLM costs are not determined by request volume alone.
+## Engineering and product trade-offs
 
-They depend on several factors:
+1. The cost engine is deterministic and separate from intake AI, so a Gemini outage does not block manual estimates; users supply more structured inputs themselves.
+2. Relative `/api` calls keep the browser same-origin through Vercel, while the static SPA needs rewrite configuration for API and report routes.
+3. Reports are shareable without accounts, which keeps the flow short but means anyone holding a public URL can read its workload assumptions and estimate.
+4. A small MySQL-backed catalogue makes pricing provenance and model selection explicit, but the stored list-price snapshot can become stale and does not model every provider tier.
+5. A process-local rate limiter is simple and dependency-free, but it is not coordinated across replicas and proxy-based client IP attribution is unverified.
 
-- Model provider and pricing.
-- Input and output token consumption.
-- Monthly request volume.
-- Repeated prompt prefixes.
-- Batch-processing eligibility.
-- Workload quality requirements.
-- Model selection and traffic distribution.
+## Local development
 
-Teams often lack a straightforward way to estimate these costs or compare
-optimization strategies before implementing them.
+Requirements: Java 25+, Maven, Node.js 22, npm, and MySQL. Configure `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD` in the backend process environment. Keep real values outside Git. Gemini defaults to disabled.
 
-Meterline aims to make these decisions measurable and understandable.
+Copy the committed `backend/.env.example` to `backend/.env` only if you want a local environment file; the application does not automatically load that file. Export its variables in the shell before starting Spring Boot, or set them through your IDE. Never commit a real `.env` file.
 
----
+Start the backend in one terminal from the repository root:
 
-## Current Features
+```sh
+cd backend && mvn spring-boot:run
+```
 
-### 1. Model Catalogue
+Start the frontend in another terminal from the repository root:
 
-- Model catalogue backed by MySQL.
-- Models across multiple providers.
-- Provider-specific input and output token pricing.
-- Model quality tiers: Frontier, Balanced, and Economy.
-- Prompt-caching and batch-processing capability metadata.
-- Pricing metadata and source references.
+```sh
+cd frontend && npm ci && npm run dev
+```
 
-### 2. Workload-Based Cost Estimation
+Vite proxies `/api` to `http://localhost:8080`. The frontend client defaults to relative `/api` and contains no provider credentials.
 
-Users can define workloads using:
+## Checks
 
-- Selected LLM model.
-- Monthly request volume.
-- Average input tokens per request.
-- Average output tokens per request.
-- Task type.
-- Quality requirement.
-- Repeated-prefix percentage.
-- Batch-eligible percentage.
+```sh
+cd frontend && npm run lint && npm test && npm run build
+cd backend && mvn test
+```
 
-The backend calculates estimated monthly input, output, and total costs.
+The frontend build runs TypeScript project checks before Vite. Backend tests use test configuration/H2 rather than production MySQL. See [TESTS.md](TESTS.md) for the latest observed results and limits.
 
-### 3. Model Routing
+## Configuration and deployment
 
-A workload can distribute traffic across multiple models.
+The frontend has no required secret environment variables and uses relative `/api` paths. For local backend configuration, see the placeholder-only [`backend/.env.example`](backend/.env.example); Spring Boot reads process environment variables and does not auto-load `.env`. Production uses Railway MySQL variables `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD`, with `SPRING_PROFILES_ACTIVE=prod` and `GEMINI_ENABLED=false`. Vercel handles the frontend and `/api` rewrite; Railway runs the backend Dockerfile. See [RAILWAY_DEPLOYMENT.md](RAILWAY_DEPLOYMENT.md) for the production setup and smoke checks. Never put credentials in Vite variables or commit local environment files.
 
-For example:
+## Submission media — [NEEDS HUMAN INPUT]
 
-- 70% of traffic to one model.
-- 30% of traffic to another model.
+- Add at least three genuine application screenshots under `docs/screenshots/` and link them here. No screenshot files were found in the repository.
+- Add a recorded demo video URL here. No video URL was found in the repository.
 
-Meterline calculates the resulting cost and compares it with the original
-single-model baseline.
+## Project documents
 
-### 4. Cost Optimization
-
-The cost engine models several optimization strategies:
-
-- Model routing.
-- Prompt caching.
-- Batch processing.
-- Committed-capacity discounts.
-
-Savings are calculated separately so that the contribution of each
-optimization can be understood.
-
-### 5. Alternative Model Recommendations
-
-The engine identifies alternative models based on the selected quality
-requirement and estimated monthly cost.
-
-Quality tiers are catalogue heuristics, not guarantees of equivalent
-performance. Teams should validate alternatives against their own workloads.
-
----
-
-## Technology Stack
-
-### Backend
-
-- Java 25
-- Spring Boot 4.2.1
-- Maven
-- Spring Data JPA
-- Hibernate
-- MySQL 9.7
-
-### Frontend
-
-- React
-- TypeScript
-
-The frontend is planned as a separate application and is not yet part of the
-current backend milestone.
-
----
-
-## Architecture
-
-The backend follows a layered architecture:
-
-```text
-Client
-  |
-  v
-REST Controllers
-  |
-  v
-Service Layer
-  |
-  +---- Cost Estimation Engine
-  |
-  +---- Model Catalogue Service
-  |
-  v
-Repositories
-  |
-  v
-MySQL Database
+[Architecture](ARCHITECTURE.md) · [Development log](DEVLOG.md) · [Build log](BUILD_LOG.md) · [Retrospective](RETRO.md) · [Tests](TESTS.md) · [Pricing](PRICING_SOURCES.md) · [Model tiers](MODEL_TIERS.md) · [Prompt](PROMPTS.md) · [GTM](GTM.md) · [Unit economics](UNIT_ECONOMICS.md) · [Customer conversations](CUSTOMER_CONVERSATIONS.md) · [Landing copy](LANDING_COPY.md) · [Metrics](METRICS.md)

@@ -5,6 +5,7 @@ import com.meterwise.backend.enums.ModelProvider;
 import com.meterwise.backend.enums.ModelQualityTier;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 
 public record ModelResponse(
     Long id,
@@ -15,7 +16,9 @@ public record ModelResponse(
     BigDecimal outputPricePerMillion,
     ModelQualityTier qualityTier,
     boolean supportsPromptCaching,
-    boolean supportsBatch
+    boolean supportsBatch,
+    String pricingSourceUrl,
+    LocalDate pricingCheckedAt
 ) {
 
     public static ModelResponse from(Model model) {
@@ -28,7 +31,9 @@ public record ModelResponse(
             model.getOutputPricePerMillion(),
             model.getQualityTier(),
             model.isSupportsPromptCaching(),
-            model.isSupportsBatch()
+            model.isSupportsBatch(),
+            model.getPricingSourceUrl(),
+            model.getPricingCheckedAt()
         );
     }
 }
