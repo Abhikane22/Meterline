@@ -77,7 +77,7 @@ The backend suite has 45 test methods across nine test classes. Examples meeting
 
 `.github/workflows/ci.yml` runs on pushes and pull requests. The frontend job runs `npm ci`, lint, tests, then `npm run build` (which runs TypeScript `tsc -b` and Vite). The backend job runs Maven tests with Java 25. CI does not run MySQL migration integration, production HTTP smoke checks, Lighthouse, email delivery, or lead persistence tests.
 
-The latest public `main` commit inspected was `49f1300280f5697bc7efae5066ab25d7fe866364`. GitHub Actions returned zero workflow runs for that commit and zero runs in the repository at the time checked on 2026-12-27. Therefore the latest GitHub CI result is **not run / unavailable**, not green. A run is expected only after this workflow and the project changes are pushed or a PR is updated.
+The latest public `main` commit inspected before publication was `49f1300280f5697bc7efae5066ab25d7fe866364`; no GitHub Actions run existed for that main commit. After pushing the assignment branch, GitHub Actions run [#1](https://github.com/Abhikane22/Meterline/actions/runs/52131714244) completed successfully for `e67f95eab11cc93b421334aa1ddd7a07c53f1871` on `feat/plain-english-workload-intake`. This verifies the workflow on the pushed feature branch; it does not mean the commit has been merged to `main`.
 
 ## Production checks
 
