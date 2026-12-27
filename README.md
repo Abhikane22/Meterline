@@ -15,7 +15,7 @@ The Vercel frontend proxies relative `/api/*` requests to the Railway backend. D
 - Browse a catalogue of 16 models with pricing provenance fields.
 - Enter workloads manually and receive deterministic cost comparisons, alternatives, and modeled routing, cache, batch, and committed-capacity scenarios.
 - Optional plain-English intake is implemented, but Gemini is disabled in production. Manual entry works without it. No persistent $5/day Gemini spend cap exists; do not enable AI intake until one is implemented and verified.
-- Estimates are not saved automatically. A visitor can explicitly save a report and receive a public link. Anyone with the link can view the report assumptions and estimate.
+- Estimates are not saved automatically. Draft workload form state lives in browser memory and is lost on reload; a visitor can explicitly save a completed report and receive a public link. Anyone with the link can view the report assumptions and estimate.
 - Lead capture and a Resend delivery integration are implemented. Production email delivery has not been verified; do not claim an email was delivered.
 - Public reports render in the client. Report-specific crawler metadata and dynamic Open Graph images are not implemented.
 - Pricing is a dated snapshot. Context thresholds, negotiated rates, taxes, retries, failed requests, and provider-specific behavior can make actual invoices differ. See [PRICING_SOURCES.md](PRICING_SOURCES.md).
