@@ -400,6 +400,85 @@ class CostEstimationServiceTest {
     }
 
     @Test
+    void shouldApplyBatchDiscountOnlyToEligibleTraffic() {
+        Model model = modelWithPricing(1L, true, false, "10", "20", null, null, "5", "10");
+        when(modelRepository.findById(1L)).thenReturn(Optional.of(model));
+        when(modelRepository.findByActiveTrueOrderByProviderAscDisplayNameAsc()).thenReturn(List.of(model));
+        WorkloadLineRequest workload = new WorkloadLineRequest(
+            1L, 100000L, 2000L, 500L, TaskType.CHAT,
+            QualityRequirement.MUST_STAY_FRONTIER, BigDecimal.ZERO,
+            new BigDecimal("50"), null, BigDecimal.ZERO
+        );
+
+        var response = costEstimationService.estimate(new CostEstimateRequest(List.of(workload)));
+        var optimization = response.workloads().get(0).optimization();
+        assertEquals(new BigDecimal("750.00"), optimization.batchSavings());
+        assertEquals(new BigDecimal("2250.00"), optimization.optimizedMonthlyCost());
+        assertTrue(optimization.batchApplied());
+    }
+
+    @Test
+    void shouldUseCacheReadAndWritePricesForRepeatedSynchronousInput() {
+        Model model = modelWithPricing(1L, false, true, "10", "50", "1", "12.5", null, null);
+        when(modelRepository.findById(1L)).thenReturn(Optional.of(model));
+        when(modelRepository.findByActiveTrueOrderByProviderAscDisplayNameAsc()).thenReturn(List.of(model));
+        WorkloadLineRequest workload = new WorkloadLineRequest(
+            1L, 100000L, 2000L, 500L, TaskType.CHAT,
+            QualityRequirement.MUST_STAY_FRONTIER, new BigDecimal("50"),
+            BigDecimal.ZERO, null, BigDecimal.ZERO
+        );
+
+        var response = costEstimationService.estimate(new CostEstimateRequest(List.of(workload)));
+        var optimization = response.workloads().get(0).optimization();
+        assertEquals(new BigDecimal("842.50"), optimization.cachingSavings());
+        assertEquals(new BigDecimal("3657.50"), optimization.optimizedMonthlyCost());
+        assertTrue(optimization.cachingApplied());
+    }
+
+    @Test
+    void shouldNotDoubleCountBatchCachingAndCommittedCapacity() {
+        Model model = modelWithPricing(1L, true, true, "10", "50", "1", "12.5", "5", "25");
+        when(modelRepository.findById(1L)).thenReturn(Optional.of(model));
+        when(modelRepository.findByActiveTrueOrderByProviderAscDisplayNameAsc()).thenReturn(List.of(model));
+        WorkloadLineRequest workload = new WorkloadLineRequest(
+            1L, 100000L, 2000L, 500L, TaskType.CHAT,
+            QualityRequirement.MUST_STAY_FRONTIER, new BigDecimal("50"),
+            new BigDecimal("50"), null, new BigDecimal("50")
+        );
+
+        var response = costEstimationService.estimate(new CostEstimateRequest(List.of(workload)));
+        var optimization = response.workloads().get(0).optimization();
+        BigDecimal contributions = optimization.routingSavings()
+            .add(optimization.batchSavings()).add(optimization.cachingSavings())
+            .add(optimization.committedCapacitySavings());
+        assertEquals(0, optimization.totalSavings().compareTo(contributions));
+        assertEquals(0, optimization.baselineMonthlyCost().subtract(contributions)
+            .compareTo(optimization.optimizedMonthlyCost()));
+        assertEquals(new BigDecimal("1125.00"), optimization.batchSavings());
+        assertEquals(new BigDecimal("421.25"), optimization.cachingSavings());
+        assertEquals(new BigDecimal("182.88"), optimization.committedCapacitySavings());
+    }
+
+    private Model modelWithPricing(Long id, boolean supportsBatch, boolean supportsCaching,
+            String input, String output, String cached, String cacheWrite,
+            String batchInput, String batchOutput) {
+        Model model = new Model(ModelProvider.OPENAI, "priced-model", "Priced model",
+            new BigDecimal(input), new BigDecimal(output), ModelQualityTier.FRONTIER,
+            supportsCaching, supportsBatch, cached == null ? null : new BigDecimal(cached),
+            batchInput == null ? null : new BigDecimal(batchInput),
+            batchOutput == null ? null : new BigDecimal(batchOutput), null, LocalDate.now(),
+            cacheWrite == null ? null : new BigDecimal(cacheWrite), null, null);
+        try {
+            var field = Model.class.getDeclaredField("id");
+            field.setAccessible(true);
+            field.set(model, id);
+        } catch (ReflectiveOperationException exception) {
+            throw new IllegalStateException(exception);
+        }
+        return model;
+    }
+
+    @Test
     void shouldApplyCommittedCapacityDiscountToEligibleTraffic() {
 
         stubStandardCatalogue();

@@ -17,7 +17,7 @@ import java.util.List;
 public class ModelCatalogueSeeder implements ApplicationRunner {
 
     private static final LocalDate CHECKED_AT =
-        LocalDate.of(2026, 12, 22);
+        LocalDate.of(2026, 12, 26);
 
     private final ModelRepository modelRepository;
 
@@ -48,7 +48,7 @@ public class ModelCatalogueSeeder implements ApplicationRunner {
     }
 
     private static final String OPENAI_URL =
-        "https://platform.openai.com/pricing/";
+        "https://developers.openai.com/api/docs/pricing";
 
     private static final String ANTHROPIC_URL =
         "https://platform.claude.com/docs/en/about-claude/pricing";
@@ -72,19 +72,19 @@ public class ModelCatalogueSeeder implements ApplicationRunner {
             new ModelSeed(
                 ModelProvider.OPENAI, "gpt-6-astra", "GPT-6 Astra",
                 "10.00", "50.00", ModelQualityTier.FRONTIER,
-                true, false, "1.00", null, null, "12.50",
+                true, true, "1.00", "5.00", "25.00", "12.50",
                 OPENAI_URL, null, null
             ),
             new ModelSeed(
                 ModelProvider.OPENAI, "gpt-6.1-sol", "GPT-6.1 Sol",
                 "2.00", "10.00", ModelQualityTier.BALANCED,
-                true, false, "0.10", null, null, "2.50",
+                true, true, "0.10", "1.00", "5.00", "2.50",
                 OPENAI_URL, null, null
             ),
             new ModelSeed(
                 ModelProvider.OPENAI, "gpt-6-luna", "GPT-6 Luna",
                 "0.10", "0.50", ModelQualityTier.ECONOMY,
-                true, false, "0.01", null, null, "0.125",
+                true, true, "0.01", "0.05", "0.25", "0.125",
                 OPENAI_URL, null, null
             ),
 
@@ -107,7 +107,7 @@ public class ModelCatalogueSeeder implements ApplicationRunner {
                 ModelProvider.ANTHROPIC, "claude-haiku-5-5",
                 "Claude Haiku 5.5",
                 "0.10", "0.50", ModelQualityTier.ECONOMY,
-                true, false, "0.01", null, null, "0.125",
+                true, true, "0.01", "0.05", "0.25", "0.125",
                 ANTHROPIC_URL, null, null
             ),
 
@@ -139,21 +139,21 @@ public class ModelCatalogueSeeder implements ApplicationRunner {
                 ModelProvider.MISTRAL, "mistral-large-4",
                 "Mistral Large 4",
                 "0.70", "2.10", ModelQualityTier.FRONTIER,
-                true, false, "0.07", null, null, null,
+                true, true, "0.07", "0.35", "1.05", "0.70",
                 MISTRAL_URL, null, null
             ),
             new ModelSeed(
                 ModelProvider.MISTRAL, "mistral-small-4",
                 "Mistral Small 4",
                 "0.15", "0.60", ModelQualityTier.BALANCED,
-                false, false, null, null, null, null,
+                false, true, null, "0.075", "0.30", null,
                 MISTRAL_URL, null, null
             ),
             new ModelSeed(
                 ModelProvider.MISTRAL, "ministral-3-3b",
                 "Ministral 3 3B",
                 "0.10", "0.10", ModelQualityTier.ECONOMY,
-                false, false, null, null, null, null,
+                false, true, null, "0.05", "0.05", null,
                 MISTRAL_URL, null, null
             ),
 
@@ -162,14 +162,14 @@ public class ModelCatalogueSeeder implements ApplicationRunner {
                 ModelProvider.DEEPSEEK, "deepseek-v4-pro",
                 "DeepSeek V4 Pro",
                 "1.32", "3.96", ModelQualityTier.FRONTIER,
-                true, false, "0.044", null, null, null,
+                true, false, "0.044", null, null, "1.32",
                 DEEPSEEK_URL, null, null
             ),
             new ModelSeed(
                 ModelProvider.DEEPSEEK, "deepseek-flash",
                 "DeepSeek V4.1 Flash",
                 "0.30", "1.20", ModelQualityTier.ECONOMY,
-                true, false, "0.006", null, null, null,
+                true, false, "0.006", null, null, "0.30",
                 DEEPSEEK_URL, null, null
             ),
 
@@ -178,14 +178,14 @@ public class ModelCatalogueSeeder implements ApplicationRunner {
                 ModelProvider.GROQ, "openai/gpt-oss-120b",
                 "GPT OSS 120B (Groq)",
                 "0.33", "0.71", ModelQualityTier.FRONTIER,
-                false, false, null, null, null, null,
+                true, false, "0.17", null, null, "0.33",
                 GROQ_URL, null, null
             ),
             new ModelSeed(
                 ModelProvider.GROQ, "openai/gpt-oss-20b",
                 "GPT OSS 20B (Groq)",
                 "0.17", "0.36", ModelQualityTier.ECONOMY,
-                false, false, null, null, null, null,
+                true, false, "0.09", null, null, "0.17",
                 GROQ_URL, null, null
             )
         );

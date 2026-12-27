@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
+import java.math.BigDecimal;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -35,6 +36,29 @@ class ModelCatalogueSeederTest {
     }
 
     @Test
+    void batchAndCacheCapabilitiesHaveTheirProviderRates() {
+        seeder.seedModels();
+
+        Model haiku = repository.findByProviderAndProviderModelId(
+            ModelProvider.ANTHROPIC, "claude-haiku-5-5"
+        ).orElseThrow();
+        Model mistralSmall = repository.findByProviderAndProviderModelId(
+            ModelProvider.MISTRAL, "mistral-small-4"
+        ).orElseThrow();
+        Model groq20b = repository.findByProviderAndProviderModelId(
+            ModelProvider.GROQ, "openai/gpt-oss-20b"
+        ).orElseThrow();
+
+        assertTrue(haiku.isSupportsBatch());
+        assertEquals(0, new BigDecimal("0.05").compareTo(haiku.getBatchInputPricePerMillion()));
+        assertEquals(0, new BigDecimal("0.25").compareTo(haiku.getBatchOutputPricePerMillion()));
+        assertTrue(mistralSmall.isSupportsBatch());
+        assertEquals(0, new BigDecimal("0.075").compareTo(mistralSmall.getBatchInputPricePerMillion()));
+        assertTrue(groq20b.isSupportsPromptCaching());
+        assertEquals(0, new BigDecimal("0.09").compareTo(groq20b.getCachedInputPricePerMillion()));
+    }
+
+    @Test
     void seededModelsHavePricingProvenance() {
         seeder.seedModels();
 
@@ -49,5 +73,7 @@ class ModelCatalogueSeederTest {
         assertNotNull(model.getPricingCheckedAt());
         assertNotNull(model.getInputPricePerMillion());
         assertNotNull(model.getOutputPricePerMillion());
+        assertEquals(0, new BigDecimal("0.006").compareTo(model.getCachedInputPricePerMillion()));
+        assertEquals(0, new BigDecimal("0.30").compareTo(model.getCacheWritePricePerMillion()));
     }
 }

@@ -1,0 +1,11 @@
+# Metrics
+
+**North Star:** completed cost reports that a visitor explicitly saves or shares. A completed report represents an estimate with validated inputs and rendered results, rather than a page visit.
+
+**Input metrics:** (1) workload-start to valid-estimate completion, (2) percentage of estimates with enough explicit inputs to calculate all workload lines, and (3) saved/shared report rate after results. Track aggregate events only; avoid collecting raw workload text or personal information in analytics by default.
+
+Instrument first: estimate started, estimate completed, intake mode (manual/AI), validation failure category, report save success, public share open, and lead consent separately. Add event versioning, retention limits, and an analytics privacy notice before enabling a third-party analytics service.
+
+A directional change would be warranted if fewer than 20% of visitors who start a workload reach a valid result after a meaningful sample (for example, 100 starts), or if users repeatedly report that the estimates do not match their billing because inputs or pricing assumptions are unclear. These are proposed thresholds, not observed product results. No baseline traffic or conversion data is available yet.
+
+For the first instrumentation pass, define one versioned event contract and verify it in a staging build before collecting production events. The event payload should contain only a random session identifier, event name, timestamp, source category, and coarse workload counts; it should exclude free-text descriptions, emails, company names, and report IDs. Establish a retention period and privacy notice before choosing an analytics vendor. Reconcile event totals against backend request counts so blocked requests and duplicate browser submissions do not inflate completion. Review the funnel weekly with a minimum sample note and record changes to the metric definition. The first decision gate is usability: if users start but do not reach estimates, simplify inputs and improve manual recovery. If they finish estimates but do not save or share, test trust in price sources and report usefulness before adding acquisition spend. These are proposed operating rules only; instrumentation and baselines have not been verified in production.

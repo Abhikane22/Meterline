@@ -21,7 +21,7 @@ Vite proxies `/api` to `http://localhost:8080`. `VITE_API_BASE_URL` is optional 
 
 - `npm run dev` — local development server
 - `npm run build` — strict TypeScript project check and production build
-- `npm run lint` — ESLint (when a local ESLint configuration is provided)
+- `npm run lint` — ESLint
 - `npm run preview` — serve the production build locally
 
 ## API integration
@@ -40,5 +40,6 @@ Prices are displayed in USD per million tokens from backend catalogue fields. Pr
 - `/app` — workspace overview
 - `/app/optimizer` — workload intake and cost simulation
 - `/app/catalogue` — searchable and filterable live catalogue
+- `/report/:id` — public, client-rendered saved report
 
-The print / save PDF action is local to the current result. Estimates are not persisted or shared.
+Estimates are calculated without automatic persistence. The results page can explicitly save an estimate and generate a public link; anyone with that link can view the report. Report-specific crawler/Open Graph previews are not implemented.
